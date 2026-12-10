@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { linePoints, type Point } from './chart'
+import { clock, type Point } from './chart'
+import { PriceChart } from './PriceChart'
 
 type Issue = { time: string; kind: string; detail: string }
 type Prices = {
@@ -11,20 +12,19 @@ type Prices = {
   stats: { count: number; min: number | null; max: number | null; mean: number | null }
 }
 
-const WIDTH = 720
-const HEIGHT = 260
 const today = new Date().toISOString().slice(0, 10)
 const tomorrow = new Date(Date.now() + 86_400_000).toISOString().slice(0, 10)
-const hour = (iso: string) => new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+const ZONES: Record<string, string> = { 'DE-LU': 'Germany', FR: 'France', NL: 'Netherlands', BE: 'Belgium', AT: 'Austria' }
 
 export default function App() {
   const [day, setDay] = useState(today)
+  const [zone, setZone] = useState('DE-LU')
   const [data, setData] = useState<Prices | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
     const controller = new AbortController()
-    fetch(`/api/prices?zone=DE-LU&day=${day}`, { signal: controller.signal })
+    fetch(`/api/prices?zone=${zone}&day=${day}`, { signal: controller.signal })
       .then(async (res) => {
         if (!res.ok) throw new Error((await res.json()).detail ?? res.statusText)
         return res.json() as Promise<Prices>
@@ -32,11 +32,27 @@ export default function App() {
       .then(setData)
       .catch((e: Error) => e.name !== 'AbortError' && setError(e.message))
     return () => controller.abort()
-  }, [day])
+  }, [day, zone])
 
   return (
     <main>
-      <h1>Day-ahead electricity prices, Germany</h1>
+      <h1>Day-ahead electricity prices, {ZONES[zone]}</h1>
+      <label>
+        Zone{' '}
+        <select
+          value={zone}
+          onChange={(e) => {
+            setError(null)
+            setZone(e.target.value)
+          }}
+        >
+          {Object.entries(ZONES).map(([code, name]) => (
+            <option key={code} value={code}>
+              {name}
+            </option>
+          ))}
+        </select>
+      </label>{' '}
       <label>
         Day{' '}
         <input
@@ -58,9 +74,7 @@ export default function App() {
             {data.stats.count} prices · min {data.stats.min} · mean {data.stats.mean} · max {data.stats.max} {data.unit}
           </p>
           {data.points.length > 0 ? (
-            <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} role="img" aria-label={`Price curve for ${data.date}`}>
-              <polyline points={linePoints(data.points, WIDTH, HEIGHT)} />
-            </svg>
+            <PriceChart points={data.points} unit={data.unit} label={`Price curve for ${ZONES[zone]} on ${data.date}`} />
           ) : (
             <p>No prices published for this day yet.</p>
           )}
@@ -78,7 +92,7 @@ export default function App() {
               <tbody>
                 {data.issues.map((issue) => (
                   <tr key={issue.time + issue.kind}>
-                    <td>{hour(issue.time)}</td>
+                    <td>{clock(issue.time)}</td>
                     <td>{issue.kind}</td>
                     <td>{issue.detail}</td>
                   </tr>

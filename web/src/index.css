@@ -45,3 +45,27 @@ footer {
   font-size: 0.85rem;
   color: #6b7280;
 }
+
+.tick {
+  font-size: 11px;
+  fill: #6b7280;
+}
+
+.tick line {
+  stroke: #eef0f3;
+}
+
+.hover line {
+  stroke: #9ca3af;
+  stroke-dasharray: 3 3;
+}
+
+.hover circle {
+  fill: #2563eb;
+}
+
+.hover text {
+  font-size: 12px;
+  font-weight: 600;
+  fill: #1f2933;
+}

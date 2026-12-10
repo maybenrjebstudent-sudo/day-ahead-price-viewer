@@ -1,14 +1,23 @@
 # Day-ahead price viewer
 
-Shows German day-ahead electricity prices (bidding zone DE-LU) for a chosen day and checks the data quality.
+Shows day-ahead electricity prices for Germany, France, the Netherlands, Belgium or Austria on a chosen day, and checks the data quality.
 
 - **API** (`api/`, Python 3.13+, FastAPI): fetches prices from [Energy-Charts](https://www.energy-charts.info), flags missing prices, duplicate timestamps, gaps and outliers, and returns clean points with summary stats.
-- **Web** (`web/`, TypeScript, React, Vite): a date picker, the price curve as an SVG line and a table of the data-quality issues.
-- **CI** (GitHub Actions): lint, format check and tests for the API; lint, tests and build for the web app.
+- **Web** (`web/`, TypeScript, React, Vite): zone and date pickers, the price curve as an SVG chart with axes and hover values (times in Central European Time), and a table of the data-quality issues.
+- **Docker**: one image per service, served together by `docker compose`; nginx serves the page and forwards `/api` to the API.
+- **CI** (GitHub Actions): lint, format check and tests for the API; lint, tests and build for the web app; Docker image build.
 
 ![Screenshot](docs/screenshot.jpg)
 
 ## Run it
+
+With Docker, on http://localhost:8080:
+
+```bash
+docker compose up --build      # port taken? WEB_PORT=8090 docker compose up --build
+```
+
+Without Docker:
 
 ```bash
 # API on http://127.0.0.1:8000
@@ -65,8 +74,7 @@ Published days are cached in memory, because prices never change once published 
 
 ## Next steps
 
-- Axes and hover values on the chart
-- Other bidding zones in the UI (the API already accepts `zone`)
-- A Dockerfile and a deployed demo
+- A deployed demo
+- A week or month view, with daily averages
 
 Data: Bundesnetzagentur | SMARD.de via Energy-Charts, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

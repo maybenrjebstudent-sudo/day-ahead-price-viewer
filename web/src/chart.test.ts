@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { linePoints } from './chart'
+import { clock, linePoints, scale } from './chart'
 
 const at = (price: number) => ({ time: '', price })
 
@@ -18,5 +18,24 @@ describe('linePoints', () => {
 
   it('returns nothing for no data', () => {
     expect(linePoints([], 10, 10)).toBe('')
+  })
+})
+
+describe('scale', () => {
+  const points = [at(10), at(30), at(20)]
+
+  it('finds the nearest point to a position and clamps to the ends', () => {
+    const s = scale(points, 100, 50)
+    expect([s.nearest(-10), s.nearest(24), s.nearest(26), s.nearest(500)]).toEqual([0, 0, 1, 2])
+  })
+
+  it('exposes the price range', () => {
+    expect(scale(points, 100, 50)).toMatchObject({ min: 10, max: 30 })
+  })
+})
+
+describe('clock', () => {
+  it('shows Central European time', () => {
+    expect(clock('2026-12-09T23:00:00+00:00')).toBe('00:00')
   })
 })
